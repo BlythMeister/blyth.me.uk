@@ -7,7 +7,7 @@ description: "Links to products I recommend on Amazon"
 
 Products I've found useful. As an Amazon Associate I may earn from qualifying purchases.
 
-### Colouring Supplies
+### Colouring Books
 
 <ul class="media-list amazon-links">
   <li class="media">
@@ -18,6 +18,11 @@ Products I've found useful. As an Amazon Associate I may earn from qualifying pu
     <a class="pull-left" href="https://link.amazon/B06ZJDZDR"><img class="media-object img-thumbnail" width="96" src="{{ site.url }}/images/amazon/thumbs/860b3043-58c0-4c12-b500-47ba1b107543.jpg" alt="" onerror="this.style.display='none'"></a>
     <div class="media-body"><a href="https://link.amazon/B06ZJDZDR">Pixar Mystery Colouring Book</a></div>
   </li>
+</ul>
+
+### Colouring Pens
+
+<ul class="media-list amazon-links">
   <li class="media">
     <a class="pull-left" href="https://link.amazon/B003Dm4jd"><img class="media-object img-thumbnail" width="96" src="{{ site.url }}/images/amazon/thumbs/40020f4f-6b4e-43e4-800b-d1c745087ca6.jpg" alt="" onerror="this.style.display='none'"></a>
     <div class="media-body"><a href="https://link.amazon/B003Dm4jd">144 Languo Acrylic Gel Pens</a></div>
