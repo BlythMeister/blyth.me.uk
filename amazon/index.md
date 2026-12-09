@@ -7,8 +7,6 @@ description: "Links to products I recommend on Amazon"
 
 Products I've found useful. As an Amazon Associate I may earn from qualifying purchases.
 
-Thumbnails live in `/images/amazon/thumbs/<guid>.jpg`.
-
 ### Colouring Supplies
 
 <ul class="media-list amazon-links">
