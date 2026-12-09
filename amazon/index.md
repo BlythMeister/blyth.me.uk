@@ -25,7 +25,7 @@ Thumbnails live in `/images/amazon/thumbs/<guid>.jpg`.
     <div class="media-body"><a href="https://amzn.eu/d/025Zf9OU">120 GuangNa Acrylic Brush Markers</a></div>
   </li>
   <li class="media">
-    <a class="pull-left" href="https://amzn.eu/d/025Zf9OU"><img class="media-object img-thumbnail" width="96" src="{{ site.url }}/images/amazon/thumbs/e701099e-a3d8-411e-bb8e-3f59fc26cf66.jpg" alt="" onerror="this.style.display='none'"></a>
-    <div class="media-body"><a href="https://amzn.eu/d/025Zf9OU">72 JusArt Acrylic Brush Markers</a></div>
+    <a class="pull-left" href="https://amzn.eu/d/06z0UKbL"><img class="media-object img-thumbnail" width="96" src="{{ site.url }}/images/amazon/thumbs/e701099e-a3d8-411e-bb8e-3f59fc26cf66.jpg" alt="" onerror="this.style.display='none'"></a>
+    <div class="media-body"><a href="https://amzn.eu/d/06z0UKbL">72 JusArt Acrylic Brush Markers</a></div>
   </li>
 </ul>
