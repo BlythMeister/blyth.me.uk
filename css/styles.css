@@ -198,7 +198,7 @@ a.fa-regular:hover {
 
 .fab.fa-linkedin,
 .fa-brands.fa-linkedin {
-    background: #007BB5;
+    background: #0A66C2;
     color: #FFFFFF;
 }
 
@@ -206,6 +206,19 @@ a.fa-regular:hover {
 .fa-brands.fa-github {
     background: #000000;
     color: #FFFFFF;
+}
+
+.fab.fa-instagram,
+.fa-brands.fa-instagram {
+    background: radial-gradient(circle at 30% 107%, #FDF497 0%, #FDF497 5%, #FD5949 45%, #D6249F 60%, #285AEB 90%);
+    color: #FFFFFF;
+}
+
+.fab.fa-tiktok,
+.fa-brands.fa-tiktok {
+    background: #000000;
+    color: #FFFFFF;
+    text-shadow: -1px -1px 0 #25F4EE, 1px 1px 0 #FE2C55;
 }
 
 .fab.fa-spotify,
@@ -228,7 +241,7 @@ a.fa-regular:hover {
 
 .fab.fa-facebook-f,
 .fa-brands.fa-facebook-f {
-    background: #1778F2;
+    background: #0866FF;
     color: #FFFFFF;
 }
 
@@ -247,7 +260,7 @@ a.fa-regular:hover {
 .fab.fa-amazon,
 .fa-brands.fa-amazon {
     background: #131921;
-    color: #FFFFFF;
+    color: #FF9900;
 }
 
 .fab.fa-goodreads-g,
