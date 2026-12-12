@@ -6,7 +6,7 @@ categories: [ai, development]
 tags: [ai, copilot, squad, github-copilot, agents, series]
 ---
 
-*This is part 3 of a 3 part series. Part 1 covered setting up Squad. Part 2 covered the roles and how they check each other. This one is about how it has actually gone.*
+*This is part 3 of a 3 part series. Part 1 covered setting up Squad. Part 2 covered the roles and how they check each other. This one is about how it has actually gone. Squad is a third-party project that I'm configuring in a specific way, so this is about my setup rather than a review of the framework.*
 
 TBC. I'm writing this after I've spent proper time using the squad on real work, so that it reflects what happened rather than what I hoped would happen.
 
