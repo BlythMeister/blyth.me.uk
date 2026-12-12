@@ -2,6 +2,7 @@
 layout: post
 title: "My Work Journal (Part 6 of 7): Monthly and Annual Summaries"
 date: 2027-01-07
+excerpt: Weekly records roll up into monthly and annual reports, making it easier to look back beyond the last few days.
 categories: [productivity]
 tags: [obsidian, github-actions, python, journal, reports, series]
 ---
