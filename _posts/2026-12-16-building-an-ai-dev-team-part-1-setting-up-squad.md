@@ -10,7 +10,7 @@ tags: [ai, copilot, squad, github-copilot, agents, series]
 
 I spend most of my working week in a folder full of .NET repositories. Some are mine, some are forks, and most have a build script, a set of house rules and a few years of habits baked in. Copilot has been useful in that folder for a while, but I kept hitting the same problem: every new chat starts from nothing. I'd explain the commit message format again, remind it not to touch the child repos directly, tell it off for skipping the formatter, and then do the same thing tomorrow.
 
-[Squad](https://github.com/bradygaster/squad) is what I'm using to stop doing that. I didn't write it. It's an open source framework that sits on top of GitHub Copilot CLI and gives you a coordinator plus a team of specialist agents, all defined as plain files in your repo. The first pull request against my squad repo is dated 11 December and there were twelve by the end of the next day, which got it to a roster I'm happy to talk about. Squad is someone else's project, so this series is about how I've set it up and the specific way I'm using it, not about Squad in general. This post covers the setup and the day to day use. The next one covers the team itself.
+[Squad](https://github.com/bradygaster/squad) is what I'm using to stop doing that. I didn't write it. It's an open source framework that sits on top of GitHub Copilot CLI and gives you a coordinator plus a team of specialist agents, all defined as plain files in your repo. Squad is someone else's project, so this series is about how I've set it up and the specific way I'm using it, not about Squad in general. This post covers the setup and the day to day use. The next one covers the team itself.
 
 ## What Squad actually is
 
