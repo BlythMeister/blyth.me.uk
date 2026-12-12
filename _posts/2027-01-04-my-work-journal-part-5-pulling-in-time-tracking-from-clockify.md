@@ -2,7 +2,7 @@
 layout: post
 title: "My Work Journal (Part 5 of 7): Pulling in Time Tracking From Clockify"
 date: 2027-01-04
-categories: [productivity, automation]
+categories: [productivity]
 tags: [obsidian, clockify, github-actions, python, time-tracking, journal, series]
 ---
 
