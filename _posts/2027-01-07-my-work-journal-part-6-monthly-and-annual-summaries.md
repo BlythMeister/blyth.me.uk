@@ -2,7 +2,7 @@
 layout: post
 title: "My Work Journal (Part 6 of 7): Monthly and Annual Summaries"
 date: 2027-01-07
-categories: [productivity, automation]
+categories: [productivity]
 tags: [obsidian, github-actions, python, journal, reports, series]
 ---
 
