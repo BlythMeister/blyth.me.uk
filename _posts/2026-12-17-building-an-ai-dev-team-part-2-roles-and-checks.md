@@ -72,10 +72,10 @@ The weekly retrospective works the same way. Its action items must become GitHub
 
 ## Keeping the roster lean
 
-Twenty-three specialists could easily sprawl, so Jesus's charter tells him to propose merging overlapping roles instead of adding a new one. I added a junior engineer role called Timothy at one point and removed him shortly afterwards, because the other engineering roles already covered the work. I also rewrote every charter to the same structure (identity, ownership, activation, boundaries, hand-offs, what to do when unsure).
+Twenty-three specialists could easily sprawl, so Jesus's charter tells him to propose merging overlapping roles instead of adding a new one. Every charter follows the same structure: identity, ownership, activation, boundaries, hand-offs, and what to do when unsure.
 
-I haven't worked out yet whether 23 is right. That's a question for part 3, once there's more real work to judge it against.
+Whether 23 is the right number is something I'll come back to in part 3.
 
 ## Next
 
-Part 3 is about how it's actually gone. I'll write it once I've spent proper time with the squad on real tasks.
+Part 3 covers how the squad gets used in practice and how it has evolved with use.
