@@ -2,6 +2,7 @@
 layout: post
 title: "My Work Journal (Part 3 of 7): Teaching the Reports About Leave"
 date: 2026-12-28
+excerpt: A simple Leave.md file gives days off, bank holidays and phased returns a place in the work reports.
 categories: [productivity]
 tags: [obsidian, python, journal, reports, leave, series]
 ---
