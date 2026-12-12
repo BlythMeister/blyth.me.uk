@@ -2,6 +2,7 @@
 layout: post
 title: "Building an AI Dev Team (Part 1 of 3): Setting Up Squad"
 date: 2026-12-16
+excerpt: "Part 1 of 3: how I set up Squad on top of Copilot CLI, why it beats machine level instructions, and the feedback loop that keeps it on track."
 categories: [development]
 tags: [ai, copilot, squad, github-copilot, agents, series]
 ---
