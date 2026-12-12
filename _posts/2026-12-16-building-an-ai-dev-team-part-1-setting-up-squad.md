@@ -41,15 +41,15 @@ Then, from the root of the workspace, start Copilot with the Squad agent:
 copilot --agent squad
 ```
 
-With no `.squad/team.md` present, the coordinator runs its init mode, and it does this in two steps. First it proposes a team and asks you to confirm, without writing anything. Once you say yes, it creates the `.squad/` scaffolding and the built-in agents. Those are Scribe (keeps the logs and decisions), Ralph (work monitor), Rai (responsible AI reviewer) and Fact Checker (verifies claims and argues the other side).
+With no `.squad/team.md` present, the coordinator runs its init mode, and it does this in two steps. First it proposes a team and asks you to confirm, without writing anything. Once you say yes, it creates the `.squad/` scaffolding and the built-in agents. Those cover logging and decisions, a work monitor called Ralph, a responsible AI reviewer, and a fact checker that verifies claims and argues the other side.
 
 After that, `squad doctor` checks the install is healthy and `squad upgrade` brings Squad itself up to date. I was nervous about upgrades overwriting my work, so one early decision was to keep my customisations out of Squad's own files. I use the stock coordinator and put everything of mine in the charters, rules and routing table. The upgrade leaves `team.md`, `routing.md`, the casting registry, `config.json` and the history files alone.
 
 ## Casting: where the names come from
 
-Squad gives each agent a persistent name drawn from a "universe", so you can say "ask Peter" instead of "ask the .NET agent". The defaults lean on film and TV casts. I went with a biblical universe because I wanted names I'd remember and roles that loosely fit. Thomas the Doubter does testing because he won't believe anything until he's seen the failing test. Noah builds the pipelines because he delivered to spec. Solomon settles design arguments.
+Squad gives each agent a persistent name drawn from a "universe", so you can say "ask Dave" instead of "ask the .NET agent". The defaults lean on film and TV casts. I went with biblical characters instead. There are plenty of them, and they all have a well known thing they did, which made it easy to match a name to a job and remember it. I'll leave who does what for the next post.
 
-It's a bit silly, but it works. I've never forgotten who owns what.
+It's a bit silly, but it works. I haven't forgotten who owns what.
 
 ## Rules go in once
 
@@ -69,11 +69,11 @@ I run it in two ways.
 
 The first is attended. I open a terminal, run `copilot --agent squad` and describe what I want. A few examples of how things get routed:
 
-* "Add retry handling to the order service" goes to Peter, with Thomas writing the tests.
-* "Update the NuGet packages in this repo" goes to Bartholomew.
-* "Review this PR before I raise it" goes to Philip. If it's someone else's PR it goes to Judas, who drafts a review for me and never posts it without approval.
-* "Production is down after the deploy" goes to Jude.
-* "Jesus, tighten Peter's charter so he always runs tests" changes the team itself. More on that next time.
+* "Add retry handling to the order service" goes to the .NET engineer, with the QA engineer writing the tests.
+* "Update the NuGet packages in this repo" goes to the dependency engineer.
+* "Review this PR before I raise it" goes to the code auditor. If it's someone else's PR it goes to the external reviewer, who drafts a review for me and never posts it without approval.
+* "Production is down after the deploy" goes to the incident responder.
+* "Tighten the .NET engineer's charter so it always runs tests" goes to the team improver, which changes the team itself. More on that next time.
 
 The second is unattended. I tell the coordinator "Ralph, go" and it starts working through open issues labelled for the squad. It scans the board, picks up each item, follows the issue to branch to pull request lifecycle, and rescans when it's done. Ralph isn't a separate process, so it only runs while the session stays open. That means a spare machine and a terminal multiplexer if I'm connecting remotely. There's also a GitHub Actions heartbeat workflow that triages issues as they arrive, which needs no local session at all.
 
@@ -92,4 +92,4 @@ Two small helper scripts round it out. One is a live terminal view of the curren
 
 ## What's next
 
-So that's the plumbing. In part 2 I'll go through the roster: who's on it, how the roles hand work to each other, and the checks that stop any one agent marking its own homework. That includes Jesus, whose entire job is to improve the team whenever I tell it off.
+So that's the plumbing. In part 2 I'll go through the roster: who's on it, how the roles hand work to each other, and the checks that stop any one agent marking its own homework. That includes the agent whose entire job is to improve the team whenever I tell it off.
