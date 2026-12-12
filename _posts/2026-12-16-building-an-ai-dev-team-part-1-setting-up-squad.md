@@ -8,9 +8,11 @@ tags: [ai, copilot, squad, github-copilot, agents, series]
 
 *This is part 1 of a 3 part series about the AI "squad" I've built to help with my day job. Part 2 covers the roles in the team and how they keep each other honest. Part 3 is about what it's actually like to work with them.*
 
-I spend most of my working week in a folder full of .NET repositories. Some are mine, some are forks, and most have a build script, a set of house rules and a few years of habits baked in. Copilot has been useful in that folder for a while, but I kept hitting the same problem: every new chat starts from nothing. I'd explain the commit message format again, remind it not to touch the child repos directly, tell it off for skipping the formatter, and then do the same thing tomorrow.
+I spend most of my working week in a folder full of .NET repositories. Some are mine, some are forks, and most have a build script, a set of house rules and a few years of habits baked in. Copilot has been useful in that folder for a while, and I'd already solved the "every chat starts from nothing" problem with machine level instructions: a set of files that tell Copilot my commit format, my style rules and which repos it can't touch. That works, but it's one agent doing one thing at a time, and it only knows what I wrote down by hand. When it got something wrong I had to notice, correct it and then remember to go and edit the instructions.
 
-[Squad](https://github.com/bradygaster/squad) is what I'm using to stop doing that. I didn't write it. It's an open source framework that sits on top of GitHub Copilot CLI and gives you a coordinator plus a team of specialist agents, all defined as plain files in your repo. Squad is someone else's project, so this series is about how I've set it up and the specific way I'm using it, not about Squad in general. This post covers the setup and the day to day use. The next one covers the team itself.
+[Squad](https://github.com/bradygaster/squad) is what I'm using to go further. I didn't write it. It's an open source framework that sits on top of GitHub Copilot CLI and gives you a coordinator plus a team of specialist agents, all defined as plain files in your repo. Squad is someone else's project, so this series is about how I've set it up and the specific way I'm using it, not about Squad in general. Compared with machine level instructions, it adds a few things I care about. The first is parallel work: the coordinator can spawn several specialists at once. The second is that the team learns. Each agent keeps a history of what it has done and learned, and the team records shared decisions and memory, so the next session starts from what the last one found out. On top of those, there is a dedicated agent for keeping the whole thing on track, which turned out to be the real improvement and which I cover in the rules section below.
+
+This post covers the setup and the day to day use. The next one covers the team itself.
 
 ## What Squad actually is
 
@@ -61,7 +63,11 @@ This was the biggest win. The workspace has a `.squad/rules/` folder, and every 
 * How the squad gets my attention when it's stuck.
 * A simple APDR loop (assess, plan, do, review) for anything non-trivial.
 
-I used to repeat all this at the start of chats. Now it's read automatically, and when I change my mind I change one file.
+None of this is new on its own. Machine level instructions did the same job. What's different is how the rules get maintained.
+
+When the squad does something I don't like and I have to guide it back on track, I don't have to go and edit a rules file myself. One of the agents, Jesus, exists to improve the team. A correction from me triggers a short Course-Correction Review ceremony after the work is finished. Jesus records what I said and what the agent did instead, works out whether the cause was a missing rule, an unclear charter or the wrong routing, and makes the smallest change to the rules or charters that fixes it. That change is committed, so the same mistake doesn't come back next session. The instructions improve as a side effect of me doing my normal job of telling it off.
+
+That feedback loop is the real improvement over what I had before. Part 2 covers how it works.
 
 ## Using it day to day
 
@@ -92,4 +98,4 @@ Two small helper scripts round it out. One is a live terminal view of the curren
 
 ## What's next
 
-So that's the plumbing. In part 2 I'll go through the roster: who's on it, how the roles hand work to each other, and the checks that stop any one agent marking its own homework. That includes the agent whose entire job is to improve the team whenever I tell it off.
+So that's the plumbing. In part 2 I'll go through the roster: who's on it, how the roles hand work to each other, and the checks that stop any one agent marking its own homework. That includes more on how Jesus turns my corrections into rules.
