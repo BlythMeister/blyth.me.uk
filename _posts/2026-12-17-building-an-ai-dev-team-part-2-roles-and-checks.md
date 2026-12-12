@@ -6,7 +6,7 @@ categories: [ai, development]
 tags: [ai, copilot, squad, github-copilot, agents, series]
 ---
 
-*This is part 2 of a 3 part series. Part 1 covered installing Squad and how I use it. This one is about the team itself.*
+*This is part 2 of a 3 part series. Part 1 covered installing Squad and how I use it. This one is about the team I've set up on top of it. Squad itself isn't my project; the roster, charters and rules below are my configuration.*
 
 The obvious way to build an AI team is to make one agent that does everything. I didn't, for the same reason I wouldn't want one human to write the code, test it, approve it and deploy it. A single agent happily marks its own homework as excellent. So most of the design work went into splitting roles and making sure nobody signs off on their own output.
 
