@@ -2,6 +2,7 @@
 layout: post
 title: "My Work Journal (Part 5 of 7): Pulling in Time Tracking From Clockify"
 date: 2027-01-04
+excerpt: Clockify time entries add Jira and project timesheets to the reports, and help me spot work missing from my notes.
 categories: [productivity]
 tags: [obsidian, clockify, github-actions, python, time-tracking, journal, series]
 ---
