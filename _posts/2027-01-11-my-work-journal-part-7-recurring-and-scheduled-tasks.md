@@ -2,6 +2,7 @@
 layout: post
 title: "My Work Journal (Part 7 of 7): Recurring and Scheduled Tasks"
 date: 2027-01-11
+excerpt: Recurring and one-off scheduled tasks are added to the daily list when they are due, without relying on memory.
 categories: [productivity]
 tags: [obsidian, python, journal, to-do, recurring-tasks, series]
 ---
