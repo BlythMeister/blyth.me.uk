@@ -65,7 +65,7 @@ This was the biggest win. The workspace has a `.squad/rules/` folder, and every 
 
 None of this is new on its own. Machine level instructions did the same job. What's different is how the rules get maintained.
 
-When the squad does something I don't like and I have to guide it back on track, I don't have to go and edit a rules file myself. One of the agents, Jesus, exists to improve the team. A correction from me triggers a short Course-Correction Review ceremony after the work is finished. Jesus records what I said and what the agent did instead, works out whether the cause was a missing rule, an unclear charter or the wrong routing, and makes the smallest change to the rules or charters that fixes it. That change is committed, so the same mistake doesn't come back next session. The instructions improve as a side effect of me doing my normal job of telling it off.
+When the squad does something I don't like and I have to guide it back on track, I don't have to go and edit a rules file myself. One of the agents, the team improver, exists to improve the team. A correction from me triggers a short Course-Correction Review ceremony after the work is finished. The team improver records what I said and what the agent did instead, works out whether the cause was a missing rule, an unclear charter or the wrong routing, and makes the smallest change to the rules or charters that fixes it. That change is committed, so the same mistake doesn't come back next session. The instructions improve as a side effect of me doing my normal job of telling it off.
 
 That feedback loop is the real improvement over what I had before. Part 2 covers how it works.
 
@@ -98,4 +98,4 @@ Two small helper scripts round it out. One is a live terminal view of the curren
 
 ## What's next
 
-So that's the plumbing. In part 2 I'll go through the roster: who's on it, how the roles hand work to each other, and the checks that stop any one agent marking its own homework. That includes more on how Jesus turns my corrections into rules.
+So that's the plumbing. In part 2 I'll go through the roster: who's on it, how the roles hand work to each other, and the checks that stop any one agent marking its own homework. That includes more on how the team improver turns my corrections into rules.
