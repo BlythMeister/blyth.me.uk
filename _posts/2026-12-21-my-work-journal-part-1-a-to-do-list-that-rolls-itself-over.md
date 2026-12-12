@@ -2,7 +2,7 @@
 layout: post
 title: "My Work Journal (Part 1 of 7): A To-Do List That Rolls Itself Over"
 date: 2026-12-21
-categories: [productivity, automation]
+categories: [productivity]
 tags: [obsidian, github-actions, python, journal, to-do, series]
 ---
 
