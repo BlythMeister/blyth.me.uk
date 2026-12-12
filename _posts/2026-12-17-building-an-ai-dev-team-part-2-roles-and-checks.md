@@ -2,6 +2,7 @@
 layout: post
 title: "Building an AI Dev Team (Part 2 of 3): The Roles and Who Checks Whom"
 date: 2026-12-17
+excerpt: "Part 2 of 3: the specialist roles in my AI dev team, how they check each other's work, and how the team improves itself."
 categories: [development]
 tags: [ai, copilot, squad, github-copilot, agents, series]
 ---
