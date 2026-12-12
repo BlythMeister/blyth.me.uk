@@ -2,6 +2,7 @@
 layout: post
 title: "My Work Journal (Part 4 of 7): Keeping Track of Pull Requests"
 date: 2026-12-31
+excerpt: How I use GitHub pull request data to track work I opened, work I merged and PRs still waiting.
 categories: [productivity]
 tags: [obsidian, github, github-actions, python, pull-requests, journal, series]
 ---
