@@ -33,7 +33,7 @@ Once you get flagged with anything cardiac, the NHS understandably wants to be t
 
 Because I ended up with two diagnoses out of this, treatment has been split across two fronts:
 
-* **Treating the Myopericarditis:** The initial treatment plan is a 3-month course of targeted anti-inflammatory medication—typically drugs like **colchicine** alongside high-dose anti-inflammatories (such as **ibuprofen** or **aspirin**)—designed to calm the inflammation around the heart muscle and lining while it heals.
+* **Treating the Myopericarditis:** The initial treatment plan is a 3-month course of targeted anti-inflammatory medication named **colchicine** alongside high-dose anti-inflammatories (specifically **ibuprofen**)—designed to calm the inflammation around the heart muscle and lining while it heals.
 * **Tackling the Blood Pressure:** High blood pressure isn't fixed overnight. I've started on **Ramipril**, and right now it's still not quite where it needs to be—it's a fairly slow, methodical cycle of increasing the dose, waiting a few weeks to see how my body responds, running blood tests to check everything is happy, and adjusting again until we find the dose that actually works.
 
 ## Why I Was Signed Off (And Why Rest Was Non-Negotiable)
