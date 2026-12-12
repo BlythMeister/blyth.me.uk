@@ -47,7 +47,7 @@ After that, `squad doctor` checks the install is healthy and `squad upgrade` bri
 
 ## Casting: where the names come from
 
-Squad gives each agent a persistent name drawn from a "universe", so you can say "ask Dave" instead of "ask the .NET agent". The defaults lean on film and TV casts. I went with biblical characters instead. There are plenty of them, and they all have a well known thing they did, which made it easy to match a name to a job and remember it. I'll leave who does what for the next post.
+Squad gives each agent a persistent name drawn from a "universe", so you can address a specific agent by name instead of "the .NET agent". The defaults lean on film and TV casts. I went with biblical characters instead. There are plenty of them, and they all have a well known thing they did, which made it easy to match a name to a job and remember it. I'll leave who does what for the next post.
 
 It's a bit silly, but it works. I haven't forgotten who owns what.
 
