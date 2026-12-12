@@ -2,6 +2,7 @@
 layout: post
 title: "My Work Journal (Part 1 of 7): A To-Do List That Rolls Itself Over"
 date: 2026-12-21
+excerpt: How I turned a plain Markdown to-do list into a daily note that carries unfinished work forward.
 categories: [productivity]
 tags: [obsidian, github-actions, python, journal, to-do, series]
 ---
