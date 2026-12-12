@@ -2,7 +2,7 @@
 layout: post
 title: "My Work Journal (Part 2 of 7): Weekly Reports in Markdown and PDF"
 date: 2026-12-24
-categories: [productivity, automation]
+categories: [productivity]
 tags: [obsidian, github-actions, python, journal, reports, pdf, series]
 ---
 
