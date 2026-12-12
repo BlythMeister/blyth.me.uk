@@ -2,7 +2,7 @@
 layout: post
 title: "Building an AI Dev Team (Part 1 of 3): Setting Up Squad"
 date: 2026-12-16
-categories: [ai, development]
+categories: [development]
 tags: [ai, copilot, squad, github-copilot, agents, series]
 ---
 
