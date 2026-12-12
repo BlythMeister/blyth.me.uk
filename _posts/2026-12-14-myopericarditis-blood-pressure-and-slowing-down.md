@@ -2,7 +2,7 @@
 layout: post
 title: "Why I've Been Off: Myopericarditis, Blood Pressure, and Slowing Down"
 date: 2026-12-14
-categories: [life, health]
+categories: [life]
 tags: [health, recovery, myopericarditis, phased-return]
 show: false
 ---
