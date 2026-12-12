@@ -2,7 +2,7 @@
 layout: post
 title: "Building an AI Dev Team (Part 3 of 3): Usage and Evolution"
 date: 2026-12-18
-categories: [ai, development]
+categories: [development]
 tags: [ai, copilot, squad, github-copilot, agents, series]
 ---
 
