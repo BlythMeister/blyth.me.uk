@@ -2,6 +2,7 @@
 layout: post
 title: "My Work Journal (Part 2 of 7): Weekly Reports in Markdown and PDF"
 date: 2026-12-24
+excerpt: How daily notes become weekly catch-up reports in Markdown and PDF, including completed work and tasks still in progress.
 categories: [productivity]
 tags: [obsidian, github-actions, python, journal, reports, pdf, series]
 ---
