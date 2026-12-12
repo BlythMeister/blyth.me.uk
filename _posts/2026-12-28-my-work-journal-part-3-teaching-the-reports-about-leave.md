@@ -2,7 +2,7 @@
 layout: post
 title: "My Work Journal (Part 3 of 7): Teaching the Reports About Leave"
 date: 2026-12-28
-categories: [productivity, automation]
+categories: [productivity]
 tags: [obsidian, python, journal, reports, leave, series]
 ---
 
