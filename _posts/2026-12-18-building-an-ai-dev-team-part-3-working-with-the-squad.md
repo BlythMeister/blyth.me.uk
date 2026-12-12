@@ -16,6 +16,6 @@ TBC. I'm writing this after I've spent proper time using the squad on real work,
 * Where it got in the way, or needed more steering than doing the work myself.
 * How the review gates (Philip, Thomas, Simon) behaved on real changes, and whether they caught anything.
 * How the squad has evolved: what Jesus changed after my corrections, and whether the team got better.
-* Whether 23 specialists is the right number.
+* Whether 24 specialists is the right number.
 * How attended and unattended (Ralph) runs compare.
 * What I'd do differently if I started again.
