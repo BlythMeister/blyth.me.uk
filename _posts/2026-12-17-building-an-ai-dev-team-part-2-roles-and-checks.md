@@ -10,7 +10,7 @@ tags: [ai, copilot, squad, github-copilot, agents, series]
 
 The obvious way to build an AI team is to make one agent that does everything. I didn't, for the same reason I wouldn't want one human to write the code, test it, approve it and deploy it. A single agent happily marks its own homework as excellent. So most of the design work went into splitting roles and making sure nobody signs off on their own output.
 
-I ended up with 23 named specialists, plus the stock coordinator and four built-ins. That's more than I need on a normal day, and I'll come back to why it hasn't turned into a mess.
+I ended up with 24 named specialists, plus the stock coordinator and four built-ins. That's more than I need on a normal day, and I'll come back to why it hasn't turned into a mess.
 
 ## The shape of the team
 
@@ -26,7 +26,7 @@ The checkers are the part I care most about, and I've covered them below.
 
 The operations people keep the lights on. Noah owns CI/CD and packaging. Bartholomew handles dependency updates. Martha triages flaky tests and failing builds and tidies stale branches. Jude is the incident responder for production problems and hotfixes.
 
-The communicators are Luke (docs, changelogs, PR descriptions), Gabriel (status updates and notifications to me), Barnabas (onboarding and walkthroughs), Mary Magdalene (UX and accessibility) and Ezra (developer tooling).
+The communicators are Luke (docs, changelogs, PR descriptions), Gabriel (status updates and notifications to me), Barnabas (onboarding and walkthroughs), Mary Magdalene (UX and accessibility), Ezra (developer tooling) and Moses, who turns the team's learnings into blog posts (more on him below).
 
 The routing table in `.squad/routing.md` maps types of work to those owners, and the coordinator reads it to decide who to spawn.
 
@@ -70,11 +70,17 @@ Two constraints on Jesus matter to me. He prefers editing an existing rule to ad
 
 The weekly retrospective works the same way. Its action items must become GitHub issues rather than markdown checklists, because a checklist in a log file is easy to ignore forever.
 
+## Moses and the blog ceremony
+
+Moses is the newest member, and this series is the reason he exists. Once the squad finishes work that involved an interesting technical challenge, a Blog Opportunity ceremony runs. The rule is that the topic can't be specific to my employer: no company, customer, repository or ticket details, and if the story can't be told without them, it doesn't get told.
+
+If the topic passes, Moses asks me with a one-line pitch covering the topic, the angle and the takeaway. Nothing gets written without a yes. After that he drafts the post and runs it through the humanizer skill, Simon checks the draft for secrets, and Fact Checker verifies any outside claims. Then he raises a draft pull request on this blog's repository, dated today and in the format of my other posts. He doesn't publish or merge anything. I do that.
+
 ## Keeping the roster lean
 
-Twenty-three specialists could easily sprawl, so Jesus's charter tells him to propose merging overlapping roles instead of adding a new one. Every charter follows the same structure: identity, ownership, activation, boundaries, hand-offs, and what to do when unsure.
+Twenty-four specialists could easily sprawl, so Jesus's charter tells him to propose merging overlapping roles instead of adding a new one. Every charter follows the same structure: identity, ownership, activation, boundaries, hand-offs, and what to do when unsure.
 
-Whether 23 is the right number is something I'll come back to in part 3.
+Whether 24 is the right number is something I'll come back to in part 3.
 
 ## Next
 
