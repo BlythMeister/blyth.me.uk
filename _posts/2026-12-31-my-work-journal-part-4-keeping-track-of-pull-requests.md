@@ -2,7 +2,7 @@
 layout: post
 title: "My Work Journal (Part 4 of 7): Keeping Track of Pull Requests"
 date: 2026-12-31
-categories: [productivity, automation]
+categories: [productivity]
 tags: [obsidian, github, github-actions, python, pull-requests, journal, series]
 ---
 
