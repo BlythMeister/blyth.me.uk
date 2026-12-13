@@ -63,6 +63,6 @@ That's the whole system: a daily note that creates itself, reports that read it,
 
 ## What's next
 
-I've also written about the Copilot Squad I use at work: [setting it up]({% post_url 2026-12-16-building-an-ai-dev-team-part-1-setting-up-squad %}), [the roles and how they check each other]({% post_url 2026-12-17-building-an-ai-dev-team-part-2-roles-and-checks %}), and [how the team gets used and has evolved]({% post_url 2026-12-18-building-an-ai-dev-team-part-3-working-with-the-squad %}).
+I've also written about the Copilot Squad I use at work [here]{% post_url 2026-12-16-building-an-ai-dev-team-part-1-setting-up-squad %}.
 
 One idea I'm still turning over is whether to include a history of the Squad's activity in these reports. I'm not sure where to draw the line: is work carried out by the Squad work I've done, or do the pull requests already show the useful part of that history? I haven't settled on an answer, so for now it's a question rather than another report section.
