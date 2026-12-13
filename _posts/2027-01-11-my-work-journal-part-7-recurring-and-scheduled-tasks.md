@@ -61,7 +61,6 @@ Once a task lands in the Ad-Hoc section it behaves like anything else. If I tick
 
 That's the whole system: a daily note that creates itself, reports that read it, leave, pull requests and time tracking as extra sources, and two tables that put routine tasks on the list ahead of me. If you'd like to build something similar, I'm happy to share the workflow scripts and bare Markdown templates. Contact me if you're interested.
 
-
 ## What's next
 
 I've also written about the Copilot Squad I use at work: [setting it up]({% post_url 2026-12-16-building-an-ai-dev-team-part-1-setting-up-squad %}), [the roles and how they check each other]({% post_url 2026-12-17-building-an-ai-dev-team-part-2-roles-and-checks %}), and [how the team gets used and has evolved]({% post_url 2026-12-18-building-an-ai-dev-team-part-3-working-with-the-squad %}).
