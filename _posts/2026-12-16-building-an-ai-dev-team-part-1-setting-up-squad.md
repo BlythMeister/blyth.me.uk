@@ -1,13 +1,13 @@
 ---
 layout: post
-title: "Building an AI Dev Team (Part 1 of 3): Setting Up Squad"
+title: "Building an AI Dev Team (Part 1 of 5): Setting Up Squad"
 date: 2026-12-16
-excerpt: "Part 1 of 3: how I set up Squad on top of Copilot CLI, why it beats machine level instructions, and the feedback loop that keeps it on track."
+excerpt: "Part 1 of 5: how I set up Squad on top of Copilot CLI, why it beats machine level instructions, and the feedback loop that keeps it on track."
 categories: [development]
 tags: [ai, copilot, squad, github-copilot, agents, series]
 ---
 
-*This is part 1 of a 3 part series about the AI "squad" I've built to help with my day job. Part 2 covers the roles in the team and how they keep each other honest. Part 3 is about what it's actually like to work with them.*
+*This is part 1 of a 5 part series about the AI "squad" I've built to help with my day job. Part 2 covers the roles in the team and how they keep each other honest. Parts 3 to 5 are check-ins on how it's going after one month, three months and six months of real use.*
 
 I spend most of my working week in a folder full of .NET repositories. Some are mine, some are forks, and most have a build script, a set of house rules and a few years of habits baked in. Copilot has been useful in that folder for a while, and I'd already solved the "every chat starts from nothing" problem with machine level instructions: a set of files that tell Copilot my commit format, my style rules and which repos it can't touch. That works, but it's one agent doing one thing at a time, and it only knows what I wrote down by hand. When it got something wrong I had to notice, correct it and then remember to go and edit the instructions.
 
