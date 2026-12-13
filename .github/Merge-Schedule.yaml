@@ -1,0 +1,27 @@
+name: Merge Schedule
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+  schedule:
+    # Runs every hour on the hour (UTC). Adjust frequency as needed.
+    - cron: "0 * * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  merge_schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: gr2m/merge-schedule-action@v2
+        with:
+          # Options: merge, squash, or rebase
+          merge_method: squash
+          # Set your local timezone (e.g., Europe/London, America/New_York)
+          time_zone: "Europe/London"
+          # Wait for CI checks to pass before merging
+          require_statuses_success: "true"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
