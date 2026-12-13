@@ -307,3 +307,22 @@ a.fa-regular:hover {
         max-width: 800px;
     }
 }
+
+.amazon-thumb {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    padding: 0;
+    border: 1px solid #000;
+    border-radius: 4px;
+}
+
+.amazon-links .media {
+    display: flex;
+    align-items: center;
+}
+
+.amazon-links .media-body {
+    width: auto;
+    flex: 1;
+}
