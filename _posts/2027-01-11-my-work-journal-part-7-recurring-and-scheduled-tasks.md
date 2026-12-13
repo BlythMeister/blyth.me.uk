@@ -59,4 +59,11 @@ On or after the date, the task goes into the Ad-Hoc section of that day's note, 
 
 Once a task lands in the Ad-Hoc section it behaves like anything else. If I tick it off, it appears in the weekly report. If I don't, it rolls over each day and starts to age in the Carried Over section, until it's either done or I admit it's not going to be.
 
-That's the whole system: a daily note that creates itself, reports that read it, leave, pull requests and time tracking as extra sources, and two tables that put routine tasks on the list ahead of me. If you want to build something similar, I'd start with the rollover from part 1 and add one thing at a time.
+That's the whole system: a daily note that creates itself, reports that read it, leave, pull requests and time tracking as extra sources, and two tables that put routine tasks on the list ahead of me. If you'd like to build something similar, I'm happy to share the workflow scripts and bare Markdown templates. Contact me if you're interested.
+
+
+## What's next
+
+I've also written about the Copilot Squad I use at work: [setting it up]({% post_url 2026-12-16-building-an-ai-dev-team-part-1-setting-up-squad %}), [the roles and how they check each other]({% post_url 2026-12-17-building-an-ai-dev-team-part-2-roles-and-checks %}), and [how the team gets used and has evolved]({% post_url 2026-12-18-building-an-ai-dev-team-part-3-working-with-the-squad %}).
+
+One idea I'm still turning over is whether to include a history of the Squad's activity in these reports. I'm not sure where to draw the line: is work carried out by the Squad work I've done, or do the pull requests already show the useful part of that history? I haven't settled on an answer, so for now it's a question rather than another report section.
