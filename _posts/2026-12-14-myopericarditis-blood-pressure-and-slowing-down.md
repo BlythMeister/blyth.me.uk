@@ -4,7 +4,6 @@ title: "Why I've Been Off: Myopericarditis, Blood Pressure, and Slowing Down"
 date: 2026-12-14
 categories: [life]
 tags: [health, recovery, myopericarditis, phased-return]
-show: false
 ---
 
 If you've noticed I've suddenly had suspiciously large amounts of free time for [mystery colouring]({% post_url 2026-12-11-from-code-to-colour %}) lately—while being completely absent from my day job—this post is the quick catch-up. As I start easing back into work on a gradual phased return before Christmas (with the aim of being back to my normal hours in January), a few people have asked what happened. I've got nothing to hide, and I really appreciate everyone checking in, but repeating the full story from scratch gets old pretty quickly! So, here is the public-friendly version of what happened, what it actually means, and what recovery looks like right now.
