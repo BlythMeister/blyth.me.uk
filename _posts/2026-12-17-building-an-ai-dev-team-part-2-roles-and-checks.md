@@ -1,13 +1,13 @@
 ---
 layout: post
-title: "Building an AI Dev Team (Part 2 of 3): The Roles and Who Checks Whom"
+title: "Building an AI Dev Team (Part 2 of 5): The Roles and Who Checks Whom"
 date: 2026-12-17
-excerpt: "Part 2 of 3: the specialist roles in my AI dev team, how they check each other's work, and how the team improves itself."
+excerpt: "Part 2 of 5: the specialist roles in my AI dev team, how they check each other's work, and how the team improves itself."
 categories: [development]
 tags: [ai, copilot, squad, github-copilot, agents, series]
 ---
 
-*This is part 2 of a 3 part series. Part 1 covered installing Squad and how I use it. This one is about the team I've set up on top of it. Squad itself isn't my project; the roster, charters and rules below are my configuration.*
+*This is part 2 of a 5 part series. Part 1 covered installing Squad and how I use it. This one is about the team I've set up on top of it. Squad itself isn't my project; the roster, charters and rules below are my configuration.*
 
 The obvious way to build an AI team is to make one agent that does everything. I didn't, for the same reason I wouldn't want one human to write the code, test it, approve it and deploy it. A single agent happily marks its own homework as excellent. So most of the design work went into splitting roles and making sure nobody signs off on their own output.
 
@@ -81,8 +81,8 @@ If the topic passes, Moses asks me with a one-line pitch covering the topic, the
 
 Twenty-four specialists could easily sprawl, so Jesus's charter tells him to propose merging overlapping roles instead of adding a new one. Every charter follows the same structure: identity, ownership, activation, boundaries, hand-offs, and what to do when unsure.
 
-Whether 24 is the right number is something I'll come back to in part 3.
+Whether 24 is the right number is something I'll come back to once I've had longer with it.
 
 ## Next
 
-Part 3 covers how the squad gets used in practice and how it has evolved with use.
+Part 3 is a one month check-in, on the third Tuesday of January (19 January 2027) because of Christmas. It covers how the squad gets used in practice and how it has evolved. Parts 4 and 5 follow at three months (16 March) and six months (15 June).
