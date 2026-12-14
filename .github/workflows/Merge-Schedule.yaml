@@ -2,6 +2,8 @@ name: Merge Schedule
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
+  repository_dispatch:
+    types: [cron_trigger]
   workflow_dispatch:
 
 permissions:
