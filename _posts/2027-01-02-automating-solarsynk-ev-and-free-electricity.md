@@ -7,7 +7,7 @@ categories: [home-assistant]
 tags: [home-assistant, solarsynk, solar, battery, ev, automation, edf]
 ---
 
-Managing a home battery manually gets old quickly once you start juggling overnight tariffs, an EV charger, and ad-hoc free electricity sessions. I put together a pair of Home Assistant automations that handle the entire cycle automatically, talking directly to my inverter through my **[SolarSynk (solarsynkv2)](https://github.com/BlythMeister/solarsynkv2)** Home Assistant app.
+Managing a home battery manually gets old quickly once you start juggling overnight tariffs, an EV charger, and ad-hoc free electricity sessions. I put together a pair of Home Assistant automations (backed by a couple of helpers and template sensors) that handle the entire cycle automatically, talking directly to my inverter through my **[SolarSynk (solarsynkv2)](https://github.com/BlythMeister/solarsynkv2)** Home Assistant app.
 
 ## What the setup does
 
@@ -15,6 +15,7 @@ The goal is straightforward:
 
 - Charge the battery to **100%** overnight during **23:00-00:00** and **02:00-06:00**.
 - Between **00:00 and 02:00**, export only the unexported surplus solar generated the previous day, never dipping below a **20% SOC** floor.
+- Snapshot what was *actually* dumped overnight at **04:00** so that overnight export never counts against the next day's solar generation.
 - Hold off exporting completely if the EV is plugged in or a free electricity session is active.
 - During free electricity sessions, charge across every time slot to **100%**.
 
@@ -33,16 +34,27 @@ To write changes back to the inverter, the app watches a helper entity (`input_t
 
 Because pushing too many parameters in one go can be unreliable, the automation chunks updates into **batches of up to 6 keys** and waits for the helper to clear (with a 2-minute timeout) before sending the next batch.
 
+## Separating overnight dumps from daytime solar
+
+A common trap with daily `export` counters is that they include energy exported during an overnight battery dump as well as excess solar exported during the afternoon. To keep the accounting accurate, I track two `input_number` helpers:
+
+- **`input_number.solarsynk_green_dumped_overnight`** — Snapshotted at **04:00** (once the `00:00-02:00` dump has finished) to record the actual kWh exported overnight.
+- **`input_number.solarsynk_green_max_potential_dump`** — Reset to `0` at **04:00**, then ratcheted upward through the day using `day_pv_energy - today_solar_exported`.
+
+Three small **Template Sensors** keep the math in one single place for both the automations and the dashboard:
+
+- **`sensor.solarsynk_today_solar_exported`**: `max(0, total_export - dumped_overnight)`
+- **`sensor.solarsynk_target_soc_tonight`**: Converts `max_potential_dump` into a percentage of the **10.64 kWh** battery and clamps it at the **20% SOC** floor.
+- **`sensor.solarsynk_estimated_export_tonight`**: Estimates the kWh that will actually be dumped tonight (accounting for current SOC, the 20% floor, and the `0.5 kWh` minimum sell threshold) for display on the dashboard.
+
 ## The two automations
 
-### 1. Snapshot Yesterday Green kWh
+### 1. Track Green Max Potential Dump
 
-To know how much solar is safe to export after midnight, this automation calculates `day_pv_energy - day_grid_export` and stores it in `input_number.solarsynk_yesterday_green_kwh`.
-
-- Runs every **15 minutes** from **06:00 onward**.
-- Fires explicitly between **23:55 and 23:59:30** to catch the final total before daily counters reset at midnight.
-- Resets on the first run of a new calendar day, then only ratchets upward for the rest of the day.
-- Pauses completely between **00:00 and 05:59** so yesterday's snapshot stays locked while the export window runs.
+- At **04:00**, snapshots `sensor.solarsynk_day_grid_export` into `input_number.solarsynk_green_dumped_overnight` and resets `input_number.solarsynk_green_max_potential_dump` to `0`.
+- Runs every **15 minutes** from **06:00 onward**, plus explicitly between **23:55 and 23:59:30** to catch the final total before daily counters reset at midnight.
+- Only ratchets `solarsynk_green_max_potential_dump` upward for the rest of the day, using `PV - sensor.solarsynk_today_solar_exported`.
+- Runs in `queued` mode (`max: 3`) so back-to-back triggers around midnight or 04:00 don't drop each other.
 
 ### 2. Inverter Control - EV & Free Electricity
 
@@ -50,7 +62,7 @@ This automation watches both the Pod Point cable sensor and the EDF Free Electri
 
 - **On a state change** (EV plugged/unplugged or free electricity starting/ending), it pushes all 24 inverter settings immediately.
 - **On the 30-minute reconcile**, it refreshes the SolarSynk slot sensors, waits 10 seconds, compares them to the desired values, and only sends the keys that actually differ.
-- When exporting is allowed (no EV, no free electricity, and yesterday's green energy is over **0.5 kWh**), it converts the snapshotted kWh into a percentage of the **10.64 kWh** battery capacity and sets `sellTime1` (`00:00-02:00`) to discharge down to `max(20%, current_soc - green_pct)`. Once inside the `00:00-02:00` window, it locks that target so it doesn't shift mid-discharge.
+- When exporting is allowed (no EV, no free electricity, and `solarsynk_green_max_potential_dump` is over **0.5 kWh**), it sets `sellTime1` (`00:00-02:00`) to discharge down to `sensor.solarsynk_target_soc_tonight`. Once inside the `00:00-02:00` window, it locks that target so it doesn't shift mid-discharge.
 
 ## Installing and setting it up
 
@@ -63,49 +75,119 @@ This automation watches both the Pod Point cable sensor and the EDF Free Electri
 
 ### Step 2: Create the required helpers
 
-You can create these in the UI under **Settings > Devices & Services > Helpers**, or add the `input_number` helper directly in your `configuration.yaml`:
+You can create these in the UI under **Settings > Devices & Services > Helpers**, or add the `input_number` helpers directly in your `configuration.yaml`:
 
 ```yaml
 input_number:
-  solarsynk_yesterday_green_kwh:
-    name: SolarSynk Yesterday Green kWh
+  solarsynk_green_dumped_overnight:
+    name: SolarSynk Green Dumped Overnight
     min: 0
     max: 100
     step: 0.01
     unit_of_measurement: kWh
     mode: box
-    icon: mdi:solar-power
+    icon: mdi:transmission-tower-export
+  solarsynk_green_max_potential_dump:
+    name: SolarSynk Green Max Potential Dump
+    min: 0
+    max: 100
+    step: 0.01
+    unit_of_measurement: kWh
+    mode: box
+    icon: mdi:battery-arrow-up
 ```
 
 And make sure you also have the `input_text` helper configured for SolarSynk:
 
 - **Text (`input_text.solarsynk_inverter_settings`)**: Maximum length `255` so JSON batches of up to 6 keys fit cleanly.
 
-### Step 3: Add the automations
+### Step 3: Create the UI template sensors
+
+Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > Template a sensor** and add the following three sensors (adjust `total_kwh` and `floor_soc` if your battery capacity or minimum reserve differ):
+
+<details>
+<summary><strong>1. SolarSynk Today Solar Exported</strong></summary>
+
+- **Name:** `SolarSynk Today Solar Exported`
+- **Unit of measurement:** `kWh`
+- **Device class:** `Energy`
+- **State template:**
+
+```jinja2
+{% set total_export = states('sensor.solarsynk_day_grid_export') | float(0) %}
+{% set dumped = states('input_number.solarsynk_green_dumped_overnight') | float(0) %}
+{{ ([0, total_export - dumped] | max) | round(2) }}
+```
+
+</details>
+
+<details>
+<summary><strong>2. SolarSynk Estimated Export Tonight</strong></summary>
+
+- **Name:** `SolarSynk Estimated Export Tonight`
+- **Unit of measurement:** `kWh`
+- **Device class:** `Energy`
+- **State template:**
+
+```jinja2
+{% set max_potential = states('input_number.solarsynk_green_max_potential_dump') | float(0) %}
+{% set total_kwh = 10.64 %}
+{% set floor_soc = 20 %}
+{% set current_soc = states('sensor.solarsynk_battery_soc') | float(0) %}
+{% set green_pct = ((max_potential / total_kwh) * 100) | round(0) | int %}
+{% set target_soc = [floor_soc, (current_soc | round(0) | int) - green_pct] | max %}
+{% set est_export_kwh = 0.0 if max_potential <= 0.5 else (((current_soc | round(0) | int) - target_soc) / 100 * total_kwh) %}
+{{ est_export_kwh | round(2) }}
+```
+
+</details>
+
+<details>
+<summary><strong>3. SolarSynk Target SOC Tonight</strong></summary>
+
+- **Name:** `SolarSynk Target SOC Tonight`
+- **Unit of measurement:** `%`
+- **Device class:** `Battery`
+- **State template:**
+
+```jinja2
+{% set max_potential = states('input_number.solarsynk_green_max_potential_dump') | float(0) %}
+{% set total_kwh = 10.64 %}
+{% set floor_soc = 20 %}
+{% set current_soc = states('sensor.solarsynk_battery_soc') | float(0) %}
+{% set green_pct = ((max_potential / total_kwh) * 100) | round(0) | int %}
+{{ [floor_soc, (current_soc | round(0) | int) - green_pct] | max }}
+```
+
+</details>
+
+### Step 4: Add the automations
 
 1. Open **Settings > Automations & Scenes > Create Automation > Create new automation**.
 2. Switch to **Edit in YAML** and paste in both automations below.
 3. Update the placeholder entity IDs to match your setup:
    - `calendar.edf_energy_YOUR_ACCOUNT_free_electricity_session`
    - `binary_sensor.YOUR_CHARGER_cable_status`
-   - `total_kwh` in the inverter control automation if your battery capacity differs from `10.64`.
    - `floor_soc` if you want a different minimum reserve than `20%`.
 4. Save both automations and run a manual trigger on `Inverter Control - EV & Free Electricity` to confirm it writes a JSON batch to `input_text.solarsynk_inverter_settings` and clears cleanly.
 
 <details>
-<summary><strong>Click to view YAML: SolarSynk - Snapshot Yesterday Green kWh</strong></summary>
+<summary><strong>Click to view YAML: SolarSynk - Track Green Max Potential Dump</strong></summary>
 
 ```yaml
-alias: SolarSynk - Snapshot Yesterday Green kWh
+alias: SolarSynk - Track Green Max Potential Dump
 description: >-
-  Captures unexported solar generation (PV - Export, brown-first) every 15
-  minutes from 06:00 onward and explicitly at 23:55-23:59:30 before daily
-  counters reset at midnight. The first run of each calendar day resets the
-  value; subsequent runs only ratchet upward. Paused 00:00-05:59 so yesterday's
-  snapshot stays locked.
+  At 04:00 (after the overnight dump finishes), snapshots the actual exported
+  kWh into solarsynk_green_dumped_overnight and resets
+  solarsynk_green_max_potential_dump to 0. From 06:00 onward, ratchets the max
+  potential dump upward using PV minus sensor.solarsynk_today_solar_exported.
 triggers:
+  - trigger: time
+    at: '04:00:00'
+    id: morning_reset
   - trigger: time_pattern
     minutes: /15
+    id: track
   - trigger: time
     at:
       - '23:55:00'
@@ -114,27 +196,46 @@ triggers:
       - '23:58:00'
       - '23:59:00'
       - '23:59:30'
-conditions:
-  - condition: template
-    value_template: '{{ now().hour >= 6 }}'
+    id: track
 actions:
-  - variables:
-      pv: '{{ states(''sensor.solarsynk_day_pv_energy'') | float(0) }}'
-      export: '{{ states(''sensor.solarsynk_day_grid_export'') | float(0) }}'
-      new_val: '{{ ([0, pv - export] | max) | round(2) }}'
-      current_val: '{{ states(''input_number.solarsynk_yesterday_green_kwh'') | float(0) }}'
-      last_upd: '{{ states.input_number.solarsynk_yesterday_green_kwh.last_updated }}'
-      first_run: >-
-        {{ states.input_number.solarsynk_yesterday_green_kwh.last_updated.date()
-        != now().date() }}
-  - condition: template
-    value_template: '{{ first_run or new_val > current_val }}'
-  - action: input_number.set_value
-    target:
-      entity_id: input_number.solarsynk_yesterday_green_kwh
-    data:
-      value: '{{ new_val }}'
-mode: single
+  - choose:
+      # 1. 04:00: Record actual overnight dump & reset today's potential to 0
+      - conditions:
+          - condition: trigger
+            id: morning_reset
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.solarsynk_green_dumped_overnight
+            data:
+              value: "{{ states('sensor.solarsynk_day_grid_export') | float(0) }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.solarsynk_green_max_potential_dump
+            data:
+              value: 0
+
+      # 2. 06:00 - 23:59: Ratchet up today's unexported solar
+      - conditions:
+          - condition: trigger
+            id: track
+          - condition: template
+            value_template: "{{ now().hour >= 6 }}"
+        sequence:
+          - variables:
+              pv: "{{ states('sensor.solarsynk_day_pv_energy') | float(0) }}"
+              today_solar_export: "{{ states('sensor.solarsynk_today_solar_exported') | float(0) }}"
+              new_potential: "{{ ([0, pv - today_solar_export] | max) | round(2) }}"
+              current_potential: "{{ states('input_number.solarsynk_green_max_potential_dump') | float(0) }}"
+          - condition: template
+            value_template: "{{ new_potential > current_potential }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.solarsynk_green_max_potential_dump
+            data:
+              value: "{{ new_potential }}"
+mode: queued
+max: 3
 ```
 
 </details>
@@ -178,12 +279,9 @@ actions:
       force_send: '{{ trigger.id == ''state_change'' }}'
   - alias: 2. Desired Settings (Edit Here)
     variables:
-      total_kwh: 10.64
       floor_soc: 20
-      current_soc: '{{ states(''sensor.solarsynk_battery_soc'') | float(0) }}'
       in_sell_window: '{{ now().hour < 2 }}'
-      green_kwh: '{{ states(''input_number.solarsynk_yesterday_green_kwh'') | float(0) }}'
-      green_pct: '{{ ((green_kwh | float / total_kwh) * 100) | round(0) | int }}'
+      green_kwh: '{{ states(''input_number.solarsynk_green_max_potential_dump'') | float(0) }}'
       allow_sell: |-
         {% if free_elec or car_plugged %}
           false
@@ -196,7 +294,7 @@ actions:
         {% if in_sell_window %}
           {{ states('sensor.solarsynk_prog1_capacity') | int(floor_soc) }}
         {% else %}
-          {{ [floor_soc, (current_soc | round(0) | int) - green_pct] | max }}
+          {{ states('sensor.solarsynk_target_soc_tonight') | int(floor_soc) }}
         {% endif %}
       times_payload: '{"sellTime1":"00:00","sellTime2":"02:00","sellTime3":"06:00","sellTime4":"12:00","sellTime5":"18:00","sellTime6":"23:00"}'
       cap_payload: |-
@@ -314,5 +412,40 @@ mode: restart
 ```
 
 </details>
+
+### Step 5: Optional read-only dashboard card
+
+To keep an eye on the daily export numbers without risking accidental edits to the `input_number` helpers, this native `entities` card uses `type: simple-entity` and concise labels that fit cleanly on a phone screen:
+
+```yaml
+type: entities
+title: Green Export Breakdown
+show_header_toggle: false
+entities:
+  - entity: input_number.solarsynk_green_max_potential_dump
+    name: Max Potential Dump
+    type: simple-entity
+    icon: mdi:battery-arrow-up
+  - entity: input_number.solarsynk_green_dumped_overnight
+    name: Dumped Overnight (04:00)
+    type: simple-entity
+    icon: mdi:transmission-tower-export
+  - entity: sensor.solarsynk_day_grid_export
+    name: Total Exported (Today)
+    icon: mdi:home-export-outline
+  - entity: sensor.solarsynk_today_solar_exported
+    name: Today's Solar Exported
+    icon: mdi:solar-power-variant
+  - entity: sensor.solarsynk_day_pv_energy
+    name: Today's PV Generated
+    icon: mdi:solar-power
+  - type: divider
+  - entity: sensor.solarsynk_estimated_export_tonight
+    name: Estimated Export Tonight
+    icon: mdi:battery-arrow-up-outline
+  - entity: sensor.solarsynk_target_soc_tonight
+    name: Target SOC Tonight
+    icon: mdi:battery-check-outline
+```
 
 Everything has been running reliably since I put it in place, keeping the battery topped up for cheap hours without ever accidentally draining bought electricity back to the grid.
