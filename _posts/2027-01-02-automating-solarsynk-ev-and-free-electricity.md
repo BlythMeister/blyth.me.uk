@@ -9,6 +9,12 @@ tags: [home-assistant, solarsynk, solar, battery, ev, automation, edf]
 
 Managing a home battery manually gets old quickly once you start juggling overnight tariffs, an EV charger, and ad-hoc free electricity sessions. I put together a pair of Home Assistant automations (backed by a couple of helpers and template sensors) that handle the entire cycle automatically, talking directly to my inverter through my **[SolarSynk (solarsynkv2)](https://github.com/BlythMeister/solarsynkv2)** Home Assistant app.
 
+## Why limit exports to yesterday's solar?
+
+If you have a cheap overnight tariff and a **Smart Export Guarantee (SEG)** export rate, it's tempting to just dump the whole battery back to the grid every night and refill it cheaply. However, most SEG tariffs explicitly forbid exporting grid-imported ("brown") electricity—they are meant for genuine renewable ("green") generation from your solar panels.
+
+By tracking how much solar energy I actually generated and didn't already export during the day, I ensure the inverter only ever discharges that *green* surplus back to the grid. Anything imported overnight stays in the battery for home use, keeping everything strictly within the spirit and terms of the SEG.
+
 ## What the setup does
 
 The goal is straightforward:
@@ -75,27 +81,18 @@ This automation watches both the Pod Point cable sensor and the EDF Free Electri
 
 ### Step 2: Create the required helpers
 
-You can create these in the UI under **Settings > Devices & Services > Helpers**, or add the `input_number` helpers directly in your `configuration.yaml`:
+Go to **Settings > Devices & Services > Helpers > + Create Helper > Number** and create both `input_number` helpers in the UI:
 
-```yaml
-input_number:
-  solarsynk_green_dumped_overnight:
-    name: SolarSynk Green Dumped Overnight
-    min: 0
-    max: 100
-    step: 0.01
-    unit_of_measurement: kWh
-    mode: box
-    icon: mdi:transmission-tower-export
-  solarsynk_green_max_potential_dump:
-    name: SolarSynk Green Max Potential Dump
-    min: 0
-    max: 100
-    step: 0.01
-    unit_of_measurement: kWh
-    mode: box
-    icon: mdi:battery-arrow-up
-```
+1. **SolarSynk Green Dumped Overnight** (`input_number.solarsynk_green_dumped_overnight`)
+   - **Minimum:** `0`, **Maximum:** `100`, **Step size:** `0.01`
+   - **Unit of measurement:** `kWh`
+   - **Display mode:** `Input field` (box)
+   - **Icon:** `mdi:transmission-tower-export`
+2. **SolarSynk Green Max Potential Dump** (`input_number.solarsynk_green_max_potential_dump`)
+   - **Minimum:** `0`, **Maximum:** `100`, **Step size:** `0.01`
+   - **Unit of measurement:** `kWh`
+   - **Display mode:** `Input field` (box)
+   - **Icon:** `mdi:battery-arrow-up`
 
 And make sure you also have the `input_text` helper configured for SolarSynk:
 
