@@ -20,7 +20,10 @@ By tracking how much solar energy I actually generated and didn't already export
 The goal is straightforward:
 
 - Charge the battery to **100%** overnight during **23:00-00:00** and **02:00-06:00** on normal nights.
-- On nights when there is surplus solar to export (**> 0.5 kWh**), hold the battery at its current SOC during **23:00-00:00** (importing house load from the grid rather than topping up only to export it again), discharge that surplus between **00:00 and 02:00** (never dipping below a **20% SOC** floor), and then recharge to **100%** from **02:00-06:00**.
+- On nights when there is surplus solar to export (**> 0.5 kWh**):
+  - During **23:00-00:00** (Slot 6), if the battery already has enough charge to export the full surplus above the **20% SOC** floor, hold it at its current SOC and import house load from the grid rather than topping up only to export it again. If it's short, top it up *just enough* to hit `20% + surplus%`.
+  - Between **00:00 and 02:00** (Slot 1), discharge that surplus down to the target SOC (never dipping below the **20% SOC** floor).
+  - From **02:00-06:00** (Slot 2), recharge back to **100%** for the next day.
 - Snapshot what was *actually* dumped overnight at **04:00** so that overnight export never counts against the next day's solar generation.
 - Hold off exporting completely if the EV is plugged in, a free electricity session is active, or the surplus is **0.5 kWh or less**.
 - During free electricity sessions, charge across every time slot to **100%**.
@@ -36,7 +39,7 @@ To know when a free electricity session is running and whether the car is plugge
 
 My **[solarsynkv2](https://github.com/BlythMeister/solarsynkv2)** app acts as the bridge between Home Assistant and the inverter's 6 programmable time-of-use slots (`sellTime1` through `sellTime6`). It exposes live sensors for each slot's start time, target capacity, charge enable flag, and sell enable flag, alongside battery SOC and daily PV/export totals.
 
-To write changes back to the inverter, the app watches a helper entity (`input_text.solarsynk_inverter_settings`). Whenever a JSON payload is written to that helper, the app picks it up, pushes those settings to the inverter, clears the text helper back to an empty string (`''`), and immediately refreshes the sensors so Home Assistant stays in sync.
+To write changes back to the inverter, the app watches a helper entity (`input_text.solarsynk_inverter_settings`). Whenever a JSON payload is written to that helper, the app picks it up, pushes those settings to the inverter, clears the text helper back to an empty string (`''`), and immediately refreshes the sensors after a 5-second delay so Home Assistant stays in sync.
 
 Because pushing too many parameters in one go can be unreliable, the automation chunks updates into **batches of up to 6 keys** and waits for the helper to clear (with a 2-minute timeout) before sending the next batch.
 
@@ -68,7 +71,12 @@ This automation watches both the Pod Point cable sensor and the EDF Free Electri
 
 - **On an EV or Free Electricity state change**, it pushes all 24 inverter settings immediately so mid-slot sessions are handled right away.
 - **Every 15 minutes**, it refreshes the SolarSynk slot sensors, waits 10 seconds, and only diffs and sends keys for the **currently active slot**—plus the **next slot** if it starts within the next **30 minutes**. That avoids unnecessary flash/EEPROM writes to the inverter throughout the day when distant slots don't need updating yet.
-- Because `sensor.solarsynk_target_soc_tonight` already handles the `0.5 kWh` threshold and `20%` floor, the rule is simple: if the target SOC is **`< 100`** (and no EV or free electricity session is active), Slot 6 (`23:00-00:00`) holds the battery at its current SOC so house load comes from the grid instead of charging, Slot 1 (`00:00-02:00`) disables charging, enables selling, and targets that SOC, and Slot 2 (`02:00-06:00`) recharges back to `100%`. Once inside the `23:00-00:00` hold window or the `00:00-02:00` sell window, those slot targets lock so they don't shift mid-cycle. If the target SOC is **`100`**, both Slot 6 and Slot 1 stay in normal charge mode.
+- On a sell night (`target_soc < 100` with no EV or free electricity session active):
+  - **Slot 6 (`23:00-00:00`)** sets its target to `max(current_soc, min(100, 20 + green_pct))`. If the battery already has enough charge to cover the full surplus, it simply holds at `current_soc` and runs the house from the grid. If it's short, it charges just enough to reach `20% + green_pct` before midnight.
+  - **Slot 1 (`00:00-02:00`)** disables charging, enables selling, and targets `sensor.solarsynk_target_soc_tonight`.
+  - **Slot 2 (`02:00-06:00`)** recharges back to `100%`.
+  - Once inside the `23:00-00:00` hold window or the `00:00-02:00` sell window, those slot targets lock so they don't shift mid-cycle.
+- If the target SOC is **`100`**, both Slot 6 and Slot 1 stay in normal charge mode.
 
 ## Installing and setting it up
 
@@ -187,7 +195,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
 3. Update the placeholder entity IDs to match your setup:
    - `calendar.edf_energy_YOUR_ACCOUNT_free_electricity_session`
    - `binary_sensor.YOUR_CHARGER_cable_status`
-   - `floor_soc` if you want a different minimum reserve than `20%`.
+   - `floor_soc` and `10.64` if your reserve or battery capacity differ.
 4. Save both automations and run a manual trigger on `Inverter Control - EV & Free Electricity` to confirm it writes a JSON batch to `input_text.solarsynk_inverter_settings` and clears cleanly.
 
 <details>
@@ -273,11 +281,12 @@ max: 3
 alias: Inverter Control - EV & Free Electricity
 description: >-
   On sell nights, holds the battery at its current SOC 23:00-00:00 (importing
-  house load from the grid), exports yesterday's snapshotted surplus solar
-  00:00-02:00 (never below 20% SOC), then charges 02:00-06:00 for the next day.
-  Otherwise charges 23:00-06:00. Pushes full SolarSynk settings on EV/Free
-  Electricity state changes and reconciles only the active slot (plus the next
-  slot when within 30 minutes) every 15 minutes.
+  house load from the grid)—or tops it up just enough to cover yesterday's
+  snapshotted surplus solar above the 20% floor—exports 00:00-02:00 (never
+  below 20% SOC), then charges 02:00-06:00 for the next day. Otherwise charges
+  23:00-06:00. Pushes full SolarSynk settings on EV/Free Electricity state
+  changes and reconciles only the active slot (plus the next slot when within
+  30 minutes) every 15 minutes.
 triggers:
   - trigger: state
     id: state_change
@@ -331,6 +340,9 @@ actions:
       in_sell_window: '{{ now().hour < 2 }}'
       in_hold_window: '{{ now().hour == 23 }}'
       current_soc: '{{ states(''sensor.solarsynk_battery_soc'') | float(0) | round(0) | int }}'
+      max_potential: '{{ states(''input_number.solarsynk_green_max_potential_dump'') | float(0) }}'
+      green_pct: '{{ ((max_potential / 10.64) * 100) | int }}'
+      required_soc: '{{ [100, floor_soc + green_pct] | min }}'
       slot1_sell_cap: |-
         {% if in_sell_window %}
           {{ states('sensor.solarsynk_prog1_capacity') | int(floor_soc) }}
@@ -341,7 +353,7 @@ actions:
         {% if in_hold_window %}
           {{ states('sensor.solarsynk_prog6_capacity') | int(current_soc) }}
         {% else %}
-          {{ current_soc }}
+          {{ [current_soc, required_soc] | max }}
         {% endif %}
       allow_sell: |-
         {% if free_elec or car_plugged %}
