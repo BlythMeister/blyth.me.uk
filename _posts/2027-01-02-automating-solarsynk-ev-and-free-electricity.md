@@ -19,8 +19,8 @@ By tracking how much solar energy I actually generated and didn't already export
 
 The goal is straightforward:
 
-- Charge the battery to **100%** overnight during **23:00-00:00** and **02:00-06:00**.
-- Between **00:00 and 02:00**, export only the unexported surplus solar generated the previous day, never dipping below a **20% SOC** floor.
+- Charge the battery to **100%** overnight during **23:00-00:00** and **02:00-06:00** on normal nights.
+- On nights when there is surplus solar to export (**> 0.5 kWh**), hold the battery at its current SOC during **23:00-00:00** (importing house load from the grid rather than topping up only to export it again), discharge that surplus between **00:00 and 02:00** (never dipping below a **20% SOC** floor), and then recharge to **100%** from **02:00-06:00**.
 - Snapshot what was *actually* dumped overnight at **04:00** so that overnight export never counts against the next day's solar generation.
 - Hold off exporting completely if the EV is plugged in, a free electricity session is active, or the surplus is **0.5 kWh or less**.
 - During free electricity sessions, charge across every time slot to **100%**.
@@ -36,7 +36,7 @@ To know when a free electricity session is running and whether the car is plugge
 
 My **[solarsynkv2](https://github.com/BlythMeister/solarsynkv2)** app acts as the bridge between Home Assistant and the inverter's 6 programmable time-of-use slots (`sellTime1` through `sellTime6`). It exposes live sensors for each slot's start time, target capacity, charge enable flag, and sell enable flag, alongside battery SOC and daily PV/export totals.
 
-To write changes back to the inverter, the app watches a helper entity (`input_text.solarsynk_inverter_settings`). Whenever a JSON payload is written to that helper, the app picks it up, pushes those settings to the inverter, and clears the text helper back to an empty string (`''`) once done.
+To write changes back to the inverter, the app watches a helper entity (`input_text.solarsynk_inverter_settings`). Whenever a JSON payload is written to that helper, the app picks it up, pushes those settings to the inverter, clears the text helper back to an empty string (`''`), and immediately refreshes the sensors so Home Assistant stays in sync.
 
 Because pushing too many parameters in one go can be unreliable, the automation chunks updates into **batches of up to 6 keys** and waits for the helper to clear (with a 2-minute timeout) before sending the next batch.
 
@@ -64,11 +64,11 @@ Three small **Template Sensors** keep the math in one single place for both the 
 
 ### 2. Inverter Control - EV & Free Electricity
 
-This automation watches both the Pod Point cable sensor and the EDF Free Electricity calendar entity, plus **`sensor.solarsynk_target_soc_tonight`** and an **hourly catch-up** to catch any drift.
+This automation watches both the Pod Point cable sensor and the EDF Free Electricity calendar entity, plus a **15-minute reconcile** check.
 
-- **On an EV or Free Electricity state change**, it pushes all 24 inverter settings immediately.
-- **On a `sensor.solarsynk_target_soc_tonight` change or hourly catch-up**, it refreshes the SolarSynk slot sensors, waits 10 seconds, compares them to the desired values, and only sends the keys that actually differ.
-- Because `sensor.solarsynk_target_soc_tonight` already handles the `0.5 kWh` threshold and `20%` floor, the rule is simple: if the target SOC is **`< 100`** (and no EV or free electricity session is active), Slot 1 (`00:00-02:00`) disables charging, enables selling, and targets that SOC; if it is **`100`**, Slot 1 stays in normal charge mode. Once inside the `00:00-02:00` window, it locks that target so it doesn't shift mid-discharge.
+- **On an EV or Free Electricity state change**, it pushes all 24 inverter settings immediately so mid-slot sessions are handled right away.
+- **Every 15 minutes**, it refreshes the SolarSynk slot sensors, waits 10 seconds, and only diffs and sends keys for the **currently active slot**—plus the **next slot** if it starts within the next **30 minutes**. That avoids unnecessary flash/EEPROM writes to the inverter throughout the day when distant slots don't need updating yet.
+- Because `sensor.solarsynk_target_soc_tonight` already handles the `0.5 kWh` threshold and `20%` floor, the rule is simple: if the target SOC is **`< 100`** (and no EV or free electricity session is active), Slot 6 (`23:00-00:00`) holds the battery at its current SOC so house load comes from the grid instead of charging, Slot 1 (`00:00-02:00`) disables charging, enables selling, and targets that SOC, and Slot 2 (`02:00-06:00`) recharges back to `100%`. Once inside the `23:00-00:00` hold window or the `00:00-02:00` sell window, those slot targets lock so they don't shift mid-cycle. If the target SOC is **`100`**, both Slot 6 and Slot 1 stay in normal charge mode.
 
 ## Installing and setting it up
 
@@ -272,10 +272,12 @@ max: 3
 ```yaml
 alias: Inverter Control - EV & Free Electricity
 description: >-
-  Charges 23:00-00:00, exports only yesterday's snapshotted surplus solar
+  On sell nights, holds the battery at its current SOC 23:00-00:00 (importing
+  house load from the grid), exports yesterday's snapshotted surplus solar
   00:00-02:00 (never below 20% SOC), then charges 02:00-06:00 for the next day.
-  Pushes full SolarSynk settings on EV/Free Electricity state changes and
-  reconciles differing keys on target SOC changes or hourly catch-up.
+  Otherwise charges 23:00-06:00. Pushes full SolarSynk settings on EV/Free
+  Electricity state changes and reconciles only the active slot (plus the next
+  slot when within 30 minutes) every 15 minutes.
 triggers:
   - trigger: state
     id: state_change
@@ -291,31 +293,55 @@ triggers:
     to:
       - 'on'
       - 'off'
-  - trigger: state
-    id: reconcile
-    entity_id:
-      - sensor.solarsynk_target_soc_tonight
   - trigger: time_pattern
     id: reconcile
-    minutes: 0
+    minutes: '/15'
 conditions: []
 actions:
-  - alias: 1. Current State Flags
+  - alias: 1. Current State Flags & Active/Next Slot
     variables:
       free_elec: >-
         {{ is_state('calendar.edf_energy_YOUR_ACCOUNT_free_electricity_session',
         'on') }}
       car_plugged: '{{ is_state(''binary_sensor.YOUR_CHARGER_cable_status'', ''on'') }}'
       force_send: '{{ trigger.id == ''state_change'' }}'
+      now_mins: '{{ now().hour * 60 + now().minute }}'
+      current_slot: >-
+        {% set m = now().hour * 60 + now().minute %}
+        {% if m < 120 %}1
+        {% elif m < 360 %}2
+        {% elif m < 720 %}3
+        {% elif m < 1080 %}4
+        {% elif m < 1380 %}5
+        {% else %}6
+        {% endif %}
+      next_slot: >-
+        {% set m = now().hour * 60 + now().minute %}
+        {% if m >= 90 and m < 120 %}2
+        {% elif m >= 330 and m < 360 %}3
+        {% elif m >= 690 and m < 720 %}4
+        {% elif m >= 1050 and m < 1080 %}5
+        {% elif m >= 1350 and m < 1380 %}6
+        {% elif m >= 1410 %}1
+        {% else %}0
+        {% endif %}
   - alias: 2. Desired Settings (Edit Here)
     variables:
       floor_soc: 20
       in_sell_window: '{{ now().hour < 2 }}'
+      in_hold_window: '{{ now().hour == 23 }}'
+      current_soc: '{{ states(''sensor.solarsynk_battery_soc'') | float(0) | round(0) | int }}'
       slot1_sell_cap: |-
         {% if in_sell_window %}
           {{ states('sensor.solarsynk_prog1_capacity') | int(floor_soc) }}
         {% else %}
           {{ states('sensor.solarsynk_target_soc_tonight') | int(100) }}
+        {% endif %}
+      slot6_hold_cap: |-
+        {% if in_hold_window %}
+          {{ states('sensor.solarsynk_prog6_capacity') | int(current_soc) }}
+        {% else %}
+          {{ current_soc }}
         {% endif %}
       allow_sell: |-
         {% if free_elec or car_plugged %}
@@ -332,7 +358,7 @@ actions:
         {% elif car_plugged %}
           {"cap1":"100","cap2":"100","cap3":"20","cap4":"20","cap5":"20","cap6":"100"}
         {% elif allow_sell %}
-          {"cap1":"{{ slot1_sell_cap }}","cap2":"100","cap3":"20","cap4":"20","cap5":"20","cap6":"100"}
+          {"cap1":"{{ slot1_sell_cap }}","cap2":"100","cap3":"20","cap4":"20","cap5":"20","cap6":"{{ slot6_hold_cap }}"}
         {% else %}
           {"cap1":"100","cap2":"100","cap3":"20","cap4":"20","cap5":"20","cap6":"100"}
         {% endif %}
@@ -386,7 +412,7 @@ actions:
             - sensor.solarsynk_prog6_sell_enable
       - delay:
           seconds: 10
-  - alias: 4. Build Batches (Full on State Change, Diff Otherwise, Max 6 Keys)
+  - alias: 4. Build Batches (Full on State Change, Active/Next Slot Otherwise, Max 6 Keys)
     variables:
       payload_batches: >-
         {% set t = times_payload if times_payload is mapping else times_payload
@@ -396,7 +422,9 @@ actions:
         sell_payload is mapping else sell_payload | from_json %} {% set ns =
         namespace(diff={}) %}
 
-        {% for i in range(1, 7) %}
+        {% set slots = [1, 2, 3, 4, 5, 6] if force_send else ([current_slot | int] + ([next_slot | int] if next_slot | int > 0 else [])) %}
+
+        {% for i in slots %}
           {% set tk = 'sellTime' ~ i %}
           {% if force_send or states('sensor.solarsynk_prog' ~ i ~ '_time') != t[tk] | string %}
             {% set ns.diff = dict(ns.diff, **{tk: t[tk]}) %}
