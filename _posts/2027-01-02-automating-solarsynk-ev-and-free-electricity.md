@@ -81,22 +81,47 @@ This automation watches both the Pod Point cable sensor and the EDF Free Electri
 
 ### Step 2: Create the required helpers
 
-Go to **Settings > Devices & Services > Helpers > + Create Helper > Number** and create both `input_number` helpers in the UI:
+Go to **Settings > Devices & Services > Helpers > + Create Helper** and add the two **Number** helpers plus the **Text** helper used by SolarSynk:
 
-1. **SolarSynk Green Dumped Overnight** (`input_number.solarsynk_green_dumped_overnight`)
-   - **Minimum:** `0`, **Maximum:** `100`, **Step size:** `0.01`
-   - **Unit of measurement:** `kWh`
-   - **Display mode:** `Input field` (box)
-   - **Icon:** `mdi:transmission-tower-export`
-2. **SolarSynk Green Max Potential Dump** (`input_number.solarsynk_green_max_potential_dump`)
-   - **Minimum:** `0`, **Maximum:** `100`, **Step size:** `0.01`
-   - **Unit of measurement:** `kWh`
-   - **Display mode:** `Input field` (box)
-   - **Icon:** `mdi:battery-arrow-up`
+<details>
+<summary><strong>1. SolarSynk Green Dumped Overnight</strong> (<code>input_number.solarsynk_green_dumped_overnight</code>)</summary>
 
-And make sure you also have the `input_text` helper configured for SolarSynk:
+- **Helper type:** `Number`
+- **Name:** `SolarSynk Green Dumped Overnight`
+- **Minimum value:** `0`
+- **Maximum value:** `100`
+- **Step size:** `0.01`
+- **Unit of measurement:** `kWh`
+- **Display mode:** `Input field` (box)
+- **Icon:** `mdi:transmission-tower-export`
 
-- **Text (`input_text.solarsynk_inverter_settings`)**: Maximum length `255` so JSON batches of up to 6 keys fit cleanly.
+</details>
+
+<details>
+<summary><strong>2. SolarSynk Green Max Potential Dump</strong> (<code>input_number.solarsynk_green_max_potential_dump</code>)</summary>
+
+- **Helper type:** `Number`
+- **Name:** `SolarSynk Green Max Potential Dump`
+- **Minimum value:** `0`
+- **Maximum value:** `100`
+- **Step size:** `0.01`
+- **Unit of measurement:** `kWh`
+- **Display mode:** `Input field` (box)
+- **Icon:** `mdi:battery-arrow-up`
+
+</details>
+
+<details>
+<summary><strong>3. SolarSynk Inverter Settings</strong> (<code>input_text.solarsynk_inverter_settings</code>)</summary>
+
+- **Helper type:** `Text`
+- **Name:** `solarsynk_inverter_settings`
+- **Minimum length:** `0`
+- **Maximum length:** `255` (required so JSON batches of up to 6 keys fit cleanly)
+- **Display mode:** `text`
+- **Icon:** `mdi:lead-pencil`
+
+</details>
 
 ### Step 3: Create the UI template sensors
 
@@ -414,6 +439,9 @@ mode: restart
 
 To keep an eye on the daily export numbers without risking accidental edits to the `input_number` helpers, this native `entities` card uses `type: simple-entity` and concise labels that fit cleanly on a phone screen:
 
+<details>
+<summary><strong>Click to view YAML: Green Export Breakdown Card</strong></summary>
+
 ```yaml
 type: entities
 title: Green Export Breakdown
@@ -444,5 +472,7 @@ entities:
     name: Target SOC Tonight
     icon: mdi:battery-check-outline
 ```
+
+</details>
 
 Everything has been running reliably since I put it in place, keeping the battery topped up for cheap hours without ever accidentally draining bought electricity back to the grid.
