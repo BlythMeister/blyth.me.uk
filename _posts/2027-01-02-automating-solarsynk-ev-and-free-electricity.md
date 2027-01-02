@@ -91,7 +91,7 @@ This automation watches both the Pod Point cable sensor and the EDF Free Electri
 
 Go to **Settings > Devices & Services > Helpers > + Create Helper** and add the two **Number** helpers plus the **Text** helper used by SolarSynk:
 
-<details>
+<details markdown="1">
 <summary><strong>1. SolarSynk Green Dumped Overnight</strong> (<code>input_number.solarsynk_green_dumped_overnight</code>)</summary>
 
 - **Helper type:** `Number`
@@ -105,7 +105,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper** and add the 
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>2. SolarSynk Green Max Potential Dump</strong> (<code>input_number.solarsynk_green_max_potential_dump</code>)</summary>
 
 - **Helper type:** `Number`
@@ -119,7 +119,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper** and add the 
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>3. SolarSynk Inverter Settings</strong> (<code>input_text.solarsynk_inverter_settings</code>)</summary>
 
 - **Helper type:** `Text`
@@ -135,7 +135,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper** and add the 
 
 Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > Template a sensor** and add the following three sensors (adjust `total_kwh` and `floor_soc` if your battery capacity or minimum reserve differ). You can also set **Display precision** to `1` in each sensor's settings so every row on the dashboard matches cleanly.
 
-<details>
+<details markdown="1">
 <summary><strong>1. SolarSynk Today Solar Exported</strong></summary>
 
 - **Name:** `SolarSynk Today Solar Exported`
@@ -153,7 +153,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>2. SolarSynk Target SOC Tonight</strong></summary>
 
 - **Name:** `SolarSynk Target SOC Tonight`
@@ -175,7 +175,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>3. SolarSynk Estimated Export Tonight</strong></summary>
 
 - **Name:** `SolarSynk Estimated Export Tonight`
@@ -204,7 +204,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
    - `floor_soc` and `10.64` if your reserve or battery capacity differ.
 4. Save both automations and run a manual trigger on `Inverter Control - EV & Free Electricity` to confirm it writes a JSON batch to `input_text.solarsynk_inverter_settings` and clears cleanly.
 
-<details>
+<details markdown="1">
 <summary><strong>Click to view YAML: SolarSynk - Track Green Max Potential Dump</strong></summary>
 
 {% raw %}
@@ -282,7 +282,7 @@ max: 3
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Click to view YAML: Inverter Control - EV & Free Electricity</strong></summary>
 
 {% raw %}
@@ -496,7 +496,7 @@ mode: restart
 
 To keep an eye on the daily export numbers without risking accidental edits to the `input_number` helpers, this native `entities` card uses `type: simple-entity` and concise labels that fit cleanly on a phone screen:
 
-<details>
+<details markdown="1">
 <summary><strong>Click to view YAML: Green Export Breakdown Card</strong></summary>
 
 ```yaml
