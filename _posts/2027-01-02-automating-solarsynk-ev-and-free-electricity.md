@@ -143,11 +143,13 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
 - **Device class:** `Energy`
 - **State template:**
 
+{% raw %}
 ```jinja2
 {% set total_export = states('sensor.solarsynk_day_grid_export') | float(0) %}
 {% set dumped = states('input_number.solarsynk_green_dumped_overnight') | float(0) %}
 {{ ([0, total_export - dumped] | max) | round(2) }}
 ```
+{% endraw %}
 
 </details>
 
@@ -159,6 +161,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
 - **Device class:** `Battery`
 - **State template:**
 
+{% raw %}
 ```jinja2
 {% set max_potential = states('input_number.solarsynk_green_max_potential_dump') | float(0) %}
 {% set total_kwh = 10.64 %}
@@ -168,6 +171,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
 {% set target_soc = [floor_soc, (current_soc | round(0) | int) - green_pct] | max %}
 {{ 100 if (max_potential <= 0.5 or target_soc >= (current_soc | round(0) | int)) else target_soc }}
 ```
+{% endraw %}
 
 </details>
 
@@ -179,12 +183,14 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
 - **Device class:** `Energy`
 - **State template:**
 
+{% raw %}
 ```jinja2
 {% set total_kwh = 10.64 %}
 {% set current_soc = states('sensor.solarsynk_battery_soc') | float(0) | round(0) | int %}
 {% set target_soc = states('sensor.solarsynk_target_soc_tonight') | int(100) %}
 {{ 0.0 if target_soc >= current_soc else ((current_soc - target_soc) / 100 * total_kwh) | round(2) }}
 ```
+{% endraw %}
 
 </details>
 
@@ -201,6 +207,7 @@ Go to **Settings > Devices & Services > Helpers > + Create Helper > Template > T
 <details>
 <summary><strong>Click to view YAML: SolarSynk - Track Green Max Potential Dump</strong></summary>
 
+{% raw %}
 ```yaml
 alias: SolarSynk - Track Green Max Potential Dump
 description: >-
@@ -271,12 +278,14 @@ actions:
 mode: queued
 max: 3
 ```
+{% endraw %}
 
 </details>
 
 <details>
 <summary><strong>Click to view YAML: Inverter Control - EV & Free Electricity</strong></summary>
 
+{% raw %}
 ```yaml
 alias: Inverter Control - EV & Free Electricity
 description: >-
@@ -479,6 +488,7 @@ actions:
           continue_on_timeout: true
 mode: restart
 ```
+{% endraw %}
 
 </details>
 
